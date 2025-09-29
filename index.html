@@ -67,7 +67,7 @@
       #contact-partner-main .btn-primary {
         background: linear-gradient(135deg, #8b5cf6 0%, #a855f7 50%, #9333ea 100%);
         border: none;
-        border-radius: 12px; 
+        border-radius: 12px;
         padding: 14px 100px;
         font-weight: 600;
         font-size: 16px;
@@ -95,7 +95,7 @@
       }
 
       #contact-partner-main .form-check-input {
-        border-radius: 3px !important; 
+        border-radius: 3px !important;
         border: 2px solid #ccc;
         background-color: #fff;
         width: 20px;
@@ -107,7 +107,7 @@
       }
 
       #contact-partner-main .form-check-input:checked {
-        background-color: #10b981; 
+        background-color: #10b981;
         border-color: #10b981;
         background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='white'%3e%3cpath fill-rule='evenodd' d='M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z' clip-rule='evenodd'/%3e%3c/svg%3e");
         background-size: 14px;
@@ -149,21 +149,33 @@
         margin-bottom: 5px !important;
       }
 
-  
       #contact-partner-main .form-check {
         margin-bottom: 10px !important;
         margin-top: 30px;
       }
 
-      #contact-partner-main .submit-button{
+      #contact-partner-main .submit-button {
         font-size: 17px;
       }
 
       #contact-partner-main .error-message {
-        color: red;
+        color: #fa6262;
         font-size: 0.8em;
         margin-top: 5px;
-        display: none; 
+        display: none;
+      }
+
+      #contact-partner-main .success-message {
+        color: green;
+        font-size: 0.9em;
+        margin-top: 10px;
+        display: none;
+      }
+
+      #contact-partner-main .alert-success {
+        background-color: #10b981;
+        color: #fff;
+        border-color: #10b981;
       }
     </style>
   </head>
@@ -177,7 +189,7 @@
       </div>
       <form id="partner-form" class="needs-validation" novalidate>
         <div class="row d-flex justify-content-center">
-          <div class="col" style="max-width: 600px">
+          <div class="col" style="max-width: 700px">
             <div class="row mb-3">
               <div class="col-md-6">
                 <label for="firstName" class="form-label">Client First Name:</label>
@@ -190,24 +202,40 @@
                 <div id="surnameError" class="error-message">Client Surname is required.</div>
               </div>
             </div>
-          </div>
-        </div>
 
-        <div class="">
-          <label for="email" class="form-label">Client Email Address:</label>
-          <input type="email" class="form-control" id="email" required />
-          <div id="emailError" class="error-message">Please enter a valid email address.</div>
-        </div>
-        <div class="form-check">
-          <input type="checkbox" class="form-check-input" id="consent" required />
-          <label class="form-check-label" for="consent">
-            Please Confirm has agreed for you (The Agent) to forward the above information to
-            SlothMove
-          </label>
-        </div>
-        <div id="consentError" class="error-message mt-0 mb-5">You must confirm consent to proceed.</div>
-        <div class="d-flex justify-content-center mt-3">
-          <button type="submit" class="btn btn-primary submit-button">Continue</button>
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <label for="email" class="form-label">Client Email Address:</label>
+                <input type="email" class="form-control" id="email" required />
+                <div id="emailError" class="error-message">Please enter a valid email address.</div>
+              </div>
+              <div class="col-md-6">
+                <label for="partnerCode" class="form-label">Partner Code:</label>
+                <input type="text" class="form-control" id="partnerCode" required />
+                <div id="partnerCodeError" class="error-message">Partner Code is required.</div>
+              </div>
+            </div>
+
+            <div class="form-check">
+              <input type="checkbox" class="form-check-input" id="consent" required />
+              <label class="form-check-label" for="consent">
+                Please Confirm has agreed for you (The Agent) to forward the above information to
+                SlothMove
+              </label>
+            </div>
+            <div id="consentError" class="error-message mt-0 mb-5">
+              You must confirm consent to proceed.
+            </div>
+            <div class="alert alert-success" id="successMessage" style="display: none;">
+              Your message has been sent.
+            </div>
+            <div class="d-flex justify-content-center mt-3">
+              <button type="submit" class="btn btn-primary submit-button" id="submitBtn">
+                <span id="spinner" class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+                Continue
+              </button>
+            </div>
+          </div>
         </div>
       </form>
     </div>
@@ -218,76 +246,136 @@
       crossorigin="anonymous"
     ></script>
     <script>
-      document.getElementById('partner-form').addEventListener('submit', function(event) {
+      document.getElementById("partner-form").addEventListener("submit", async function (event) {
         event.preventDefault();
         let isValid = true;
 
         // --- Validation for all fields ---
 
         // First Name
-        const firstNameInput = document.getElementById('firstName');
-        const firstNameError = document.getElementById('firstNameError');
-        if (firstNameInput.value.trim() === '') {
-            firstNameError.style.display = 'block';
-            isValid = false;
+        const firstNameInput = document.getElementById("firstName");
+        const firstNameError = document.getElementById("firstNameError");
+        if (firstNameInput.value.trim() === "") {
+          firstNameError.style.display = "block";
+          isValid = false;
         } else {
-            firstNameError.style.display = 'none';
+          firstNameError.style.display = "none";
         }
 
         // Surname
-        const surnameInput = document.getElementById('surname');
-        const surnameError = document.getElementById('surnameError');
-        if (surnameInput.value.trim() === '') {
-            surnameError.style.display = 'block';
-            isValid = false;
+        const surnameInput = document.getElementById("surname");
+        const surnameError = document.getElementById("surnameError");
+        if (surnameInput.value.trim() === "") {
+          surnameError.style.display = "block";
+          isValid = false;
         } else {
-            surnameError.style.display = 'none';
+          surnameError.style.display = "none";
         }
 
         // Email
-        const emailInput = document.getElementById('email');
-        const emailError = document.getElementById('emailError');
+        const emailInput = document.getElementById("email");
+        const emailError = document.getElementById("emailError");
         const email = emailInput.value.trim();
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-        if (email === '') {
-            emailError.textContent = 'Client Email Address is required.';
-            emailError.style.display = 'block';
-            isValid = false;
+        if (email === "") {
+          emailError.textContent = "Client Email Address is required.";
+          emailError.style.display = "block";
+          isValid = false;
         } else if (!emailRegex.test(email)) {
-            emailError.textContent = 'Please enter a valid email address.';
-            emailError.style.display = 'block';
-            isValid = false;
+          emailError.textContent = "Please enter a valid email address.";
+          emailError.style.display = "block";
+          isValid = false;
         } else {
-            emailError.style.display = 'none';
+          emailError.style.display = "none";
+        }
+
+        // Partner Code
+        const partnerCodeInput = document.getElementById("partnerCode");
+        const partnerCodeError = document.getElementById("partnerCodeError");
+        if (partnerCodeInput.value.trim() === "") {
+          partnerCodeError.style.display = "block";
+          isValid = false;
+        } else {
+          partnerCodeError.style.display = "none";
         }
 
         // Consent Checkbox
-        const consentInput = document.getElementById('consent');
-        const consentError = document.getElementById('consentError');
+        const consentInput = document.getElementById("consent");
+        const consentError = document.getElementById("consentError");
         if (!consentInput.checked) {
-            consentError.style.display = 'block';
-            isValid = false;
+          consentError.style.display = "block";
+          isValid = false;
         } else {
-            consentError.style.display = 'none';
+          consentError.style.display = "none";
         }
 
         // If form is not valid, stop here
         if (!isValid) {
-            return;
+          return;
         }
 
-        // If form is valid, collect data and log it
-        const formData = {
-            firstName: firstNameInput.value,
-            surname: surnameInput.value,
-            email: emailInput.value,
-            consent: consentInput.checked
-        };
+        // Show loading state
+        const submitBtn = document.getElementById("submitBtn");
+        const spinner = document.getElementById("spinner");
+        const successMessage = document.getElementById("successMessage");
+        const originalText = submitBtn.innerHTML;
+        submitBtn.disabled = true;
+        spinner.classList.remove("d-none");
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Sending...';
 
-        console.log(formData);
+        try {
+          const myHeaders = new Headers();
+          myHeaders.append("Content-Type", "application/json");
 
-        alert('Form data logged to console!');
+          const raw = JSON.stringify({
+            email: email,
+            firstName: firstNameInput.value.trim(),
+            lastName: surnameInput.value.trim(),
+            partnerCode: partnerCodeInput.value.trim()
+          });
+
+          const requestOptions = {
+            method: "POST",
+            headers: myHeaders,
+            body: raw,
+            redirect: "follow"
+          };
+
+          const response = await fetch("https://slothmove-engine.com/partner/lead", requestOptions);
+          const result = await response.text();
+
+          console.log(result);
+
+          // Restore button
+          submitBtn.disabled = false;
+          spinner.classList.add("d-none");
+          submitBtn.innerHTML = originalText;
+
+          // Show success message
+          successMessage.style.display = "block";
+
+          //Reset form
+          firstNameInput.value = "";
+          surnameInput.value = "";
+          emailInput.value = "";
+          partnerCodeInput.value = "";
+          consentInput.checked = false;
+
+          // Optional: Hide success message after a few seconds
+          setTimeout(() => {
+            successMessage.style.display = "none";
+          }, 3000); // Hide after 3 seconds
+
+        } catch (error) {
+          console.error(error);
+
+          // Restore button
+          submitBtn.disabled = false;
+          spinner.classList.add("d-none");
+          submitBtn.innerHTML = originalText;
+
+        }
       });
     </script>
   </body>
