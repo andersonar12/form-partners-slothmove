@@ -171,6 +171,14 @@
         display: none;
       }
 
+      #contact-partner-main .partner-error-message {
+        color: #fa6262;
+        font-size: 1rem;
+        margin-top: 5px;
+        display: none;
+        text-align: center;
+      }
+
       #contact-partner-main .success-message {
         color: green;
         font-size: 0.9em;
@@ -258,6 +266,7 @@
             <div id="consentError" class="error-message mt-0 mb-5">
               You must confirm consent to proceed.
             </div>
+            <div class="alert alert-danger partner-error-message" id="apiErrorMessage" style="display: none;"></div>
             <div class="alert alert-success" id="successMessage" style="display: none;">
               Your message has been sent.
             </div>
@@ -376,6 +385,7 @@
         const submitBtn = document.getElementById("submitBtn");
         const spinner = document.getElementById("spinner");
         const successMessage = document.getElementById("successMessage");
+        const apiErrorMessage = document.getElementById("apiErrorMessage");
         const originalText = submitBtn.innerHTML;
         submitBtn.disabled = true;
         spinner.classList.remove("d-none");
@@ -409,8 +419,17 @@
           spinner.classList.add("d-none");
           submitBtn.innerHTML = originalText;
 
-          // Show success message
-          successMessage.style.display = "block";
+
+          if (result === "OK") {
+            // Show success message
+            successMessage.style.display = "block";
+            apiErrorMessage.style.display = "none";
+          } else {
+            // Show error message
+            apiErrorMessage.textContent = "Please review the partner code introduced. Also make sure you only send the same customer details once.";
+            apiErrorMessage.style.display = "block";
+            successMessage.style.display = "none";
+          }
 
           //Reset form
           firstNameInput.value = "";
@@ -422,7 +441,8 @@
           // Optional: Hide success message after a few seconds
           setTimeout(() => {
             successMessage.style.display = "none";
-          }, 3000); // Hide after 3 seconds
+            apiErrorMessage.style.display = "none";
+          }, 6000); // Hide after 6 seconds
 
         } catch (error) {
           console.error(error);
